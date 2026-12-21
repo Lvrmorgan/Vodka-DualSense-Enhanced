@@ -1,5 +1,13 @@
 # Build and contribute
 
+## Contributors / Участники проекта
+
+**Lvrmorgan** defined the requirements, tested the DualSense in game and guided feedback tuning. **[OpenAI Codex](https://openai.com/codex/)** assisted with the Vodka integration, installer implementation, tests and documentation.
+
+**Lvrmorgan** определил требования, проверял поведение DualSense в игре и настраивал обратную связь по результатам заездов. **[OpenAI Codex](https://openai.com/codex/)** помог адаптировать код для Vodka, разработать установщик, подготовить тесты и документацию.
+
+[Upstream authors, technical references and licenses](NOTICE.md)
+
 ## Build on Windows x64
 
 Use a short local checkout path. Install Git, Visual Studio C++ build tools, Windows SDK with DXC, Windows PowerShell 5.1, .NET Framework 4.8 and rustup with the MSVC target. The Vodka toolchain file pins Rust 1.98.1. Use a clean environment without custom Cargo wrappers or private registry credentials.

@@ -2,6 +2,8 @@
 
 **v1.7.2-beta.3** · Windows x64 · USB · Vodka 0.8.1
 
+**[Скачать установщик / Download installer](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe)** · [Описание выпуска / Release notes](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3) · [SHA-256](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/SHA256SUMS.txt)
+
 [Русский](#русский) · [English](#english) · [Contributing](CONTRIBUTING.md)
 
 ![DualSense menu illustration](art/preview.png)
@@ -31,7 +33,7 @@
 ### Установка
 
 1. Соберите чистую Vodka 0.8.1 через Americas Launcher. Закройте игру и дождитесь окончания сборки. На время первой проверки закройте DSX.
-2. В **Releases** скачайте **DualSense-Setup.exe**. Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
+2. Скачайте [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe) со [страницы выпуска](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3). Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
 3. Выберите USB. Проверьте найденную папку Vodka. В ней должны быть `.launcher-source` и `target\release\vodka.exe`. Для картинки отметьте «Заменить изображение Xbox на DualSense» и укажите папку Game с оригинальным `data\ttdb\ui\platform.ttpf`.
 4. При желании включите автопатч. Нажмите «Установить» и подтвердите пути. Подключите геймпад по USB и запускайте игру как обычно.
 
@@ -68,6 +70,8 @@
 
 ### Авторы и благодарности
 
+**Lvrmorgan** определил требования, проверял поведение DualSense в игре и настраивал обратную связь по результатам заездов. **[OpenAI Codex](https://openai.com/codex/)** помог адаптировать код для Vodka, разработать установщик, подготовить тесты и документацию.
+
 Патч основан на [Vodka](https://github.com/skuza-oss/vodka) от **skuza** и участников проекта. Оттуда взяты поддержка контроллеров и основа обработки ввода. Код динамика адаптирован из [DualSense PS5 Parity](https://github.com/Chris346logo/dualsense-ps5-parity) от **Chris346logo** и участников проекта.
 
 Спасибо авторам VIctory, LARP, VIscosity, Darner и VIctory-xmem за работу над совместимостью, вводом и вибрацией. В [NOTICE.md](NOTICE.md) перечислены исходные версии, файлы, лицензии и технические материалы. За выпуск и поддержку этой адаптации отвечает команда DualSense Enhanced.
@@ -97,7 +101,7 @@ Setup follows the Windows display language, defaulting to English unless it is R
 ### Install
 
 1. Build clean Vodka 0.8.1 through Americas Launcher. Close the game and wait for the build to finish. Close DSX for the first test.
-2. Download **DualSense-Setup.exe** from **Releases**. Verify its SHA-256 against the published checksum. Run as a regular user. The build is unsigned.
+2. Download [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe) from the [release page](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3). Verify its SHA-256 against the published checksum. Run as a regular user. The build is unsigned.
 3. Select USB support and verify the detected Vodka directory containing `.launcher-source` and `target\release\vodka.exe`. For the optional illustration check **Replace the Xbox image with DualSense** and select the Game folder containing the original `data\ttdb\ui\platform.ttpf`.
 4. Optionally enable auto-patching. Click Install and confirm the paths. Connect the controller over USB and launch as usual.
 
@@ -131,6 +135,8 @@ Local paths, state and backups stay in `%LOCALAPPDATA%\VodkaDualSense172`. Never
 Download GitHub **Source code (zip)** or the **DualSense-Source.zip** release asset with the base Vodka sources. Edit `src` and run `.\Build.ps1` in PowerShell to build from the pinned upstream revision. See [CONTRIBUTING.md](CONTRIBUTING.md). Focused pull requests with test results are welcome.
 
 ### Credits
+
+**Lvrmorgan** defined the requirements, tested the DualSense in game and guided feedback tuning. **[OpenAI Codex](https://openai.com/codex/)** assisted with the Vodka integration, installer implementation, tests and documentation.
 
 Built on [Vodka](https://github.com/skuza-oss/vodka) by **skuza** and contributors, including its controller input layer. The speaker implementation adapts [DualSense PS5 Parity](https://github.com/Chris346logo/dualsense-ps5-parity) by **Chris346logo** and contributors.
 

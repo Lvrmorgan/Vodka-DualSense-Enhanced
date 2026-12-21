@@ -23,7 +23,7 @@
 ### Установка
 
 1. Соберите чистую Vodka 0.8.1 через Americas Launcher. Закройте игру и дождитесь окончания сборки. На время первой проверки закройте DSX.
-2. В **Releases** скачайте **DualSense-Setup.exe**. Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
+2. Скачайте [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe) со [страницы выпуска](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3). Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
 3. Выберите USB. Проверьте найденную папку Vodka. В ней должны быть `.launcher-source` и `target\release\vodka.exe`. Для картинки отметьте «Заменить изображение Xbox на DualSense» и укажите папку Game с оригинальным `data\ttdb\ui\platform.ttpf`.
 4. При желании включите автопатч. Нажмите «Установить» и подтвердите пути. Подключите геймпад по USB и запускайте игру как обычно.
 
@@ -57,6 +57,8 @@
 Скачайте **Source code (zip)** из GitHub или **DualSense-Source.zip** с исходной базой Vodka из Releases. Меняйте файлы в `src`. Команда `.\Build.ps1` в PowerShell собирает установщик на основе закреплённого коммита. Подробности в [CONTRIBUTING.md](CONTRIBUTING.md). Присылайте небольшие pull request с результатами тестов.
 
 ### Авторы и благодарности
+
+**Lvrmorgan** определил требования, проверял поведение DualSense в игре и настраивал обратную связь по результатам заездов. **[OpenAI Codex](https://openai.com/codex/)** помог адаптировать код для Vodka, разработать установщик, подготовить тесты и документацию.
 
 Патч основан на [Vodka](https://github.com/skuza-oss/vodka) от **skuza** и участников проекта. Оттуда взяты поддержка контроллеров и основа обработки ввода. Код динамика адаптирован из [DualSense PS5 Parity](https://github.com/Chris346logo/dualsense-ps5-parity) от **Chris346logo** и участников проекта.
 
