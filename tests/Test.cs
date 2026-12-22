@@ -90,6 +90,7 @@ class Test {
             Reject(()=>new Component(false,root).Install());
             File.WriteAllText(marker,"tag=v0.8.1\nhead="+Component.Commit+"\nbuilt="+Component.Commit);
             RoundTrip(root,false,exe);
+            Routes(root,data);
             var art=Path.Combine(root,@"data\ttdb\ui\platform.ttpf");
             Directory.CreateDirectory(Path.GetDirectoryName(art));
             File.WriteAllBytes(art,new byte[222976]);
@@ -110,6 +111,50 @@ class Test {
             }
             Console.WriteLine("All selected tests passed");
         } finally { Directory.Delete(root,true); }
+    }
+    static void Routes(string root,byte[] stock){
+        var dir=Directory.CreateDirectory(Path.Combine(root,"vodka")).FullName;
+        var cfg=Path.Combine(root,"AmericasLauncher","config.json");
+        string src=ReleaseRoute.Source;
+        string target=Path.Combine(src,@"target\release\vodka.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(target));
+        File.Copy(Path.Combine(root,".launcher-source"),Path.Combine(src,".launcher-source"));
+        File.WriteAllBytes(target,Update.TestBuild);
+        string hash=Component.Hash(Update.TestBuild);
+        string marker=Path.Combine(dir,".al-release.txt");
+        File.WriteAllBytes(Path.Combine(dir,"vodka.exe"),stock);
+        ReleaseRoute.TestStock=Component.Hash(stock);
+        string original="tag=v0.8.1\r\nexe=vodka.exe\r\nasset=vodka-win64.zip\r\nprerelease=0\r\nactive=1\r\nurl=https://github.com/skuza-oss/vodka\r\n";
+        if(ReleaseRoute.Select(src,hash))throw new Exception("No release");
+        File.WriteAllText(marker,original);
+        string before=ReleaseRoute.Key(src);
+        if(!ReleaseRoute.Select(src,hash)||ReleaseRoute.Select(src,hash))throw new Exception("Routing");
+        if(File.ReadAllText(marker)!=original.Replace("active=1","active=0"))throw new Exception("Wrong field");
+        File.WriteAllText(marker,original);
+        File.SetLastWriteTimeUtc(marker,DateTime.UtcNow.AddSeconds(2));
+        if(before==ReleaseRoute.Key(src)||!ReleaseRoute.Select(src,hash))throw new Exception("Reinstall");
+        ReleaseRoute.Restore(src);
+        if(File.ReadAllText(marker)!=original)throw new Exception("Restore selection");
+        Reject(()=>ReleaseRoute.Select(src,"unknown"));
+        Reject(()=>ReleaseRoute.Select(root,hash));
+        ReleaseRoute.TestStock="unknown";Reject(()=>ReleaseRoute.Select(src,hash));
+        ReleaseRoute.TestStock=Component.Hash(stock);
+        foreach(var bad in new[]{original+"active=1",original.Replace("0.8.1","0.8.2"),original.Replace("skuza","other"),original.Replace("vodka.exe",@"..\vodka.exe")}){
+            File.WriteAllText(marker,bad);Reject(()=>ReleaseRoute.Select(src,hash));
+            if(File.ReadAllText(marker)!=bad)throw new Exception("Conflict");
+        }
+        File.WriteAllText(marker,original);
+        Directory.CreateDirectory(Path.GetDirectoryName(cfg));
+        File.WriteAllText(cfg,"{\"LinkedRunners\":{\"vodka\":\"other\"}}");Reject(()=>ReleaseRoute.Select(src,hash));
+        var other=Path.Combine(root,"Релиз 2");
+        Directory.Move(dir,other);
+        File.WriteAllText(cfg,"{\"LinkedRunners\":{},\"VodkaInstallDir\":\""+other.Replace("\\","\\\\")+"\"}");
+        if(!ReleaseRoute.Select(src,hash))throw new Exception("Custom location");
+        marker=Path.Combine(other,".al-release.txt");
+        File.AppendAllText(marker,"changed");ReleaseRoute.Restore(src);
+        if(!File.ReadAllText(marker).EndsWith("changed"))throw new Exception("Preserve user edits");
+        Update.Empty();
+        Console.WriteLine("Release switch, repeated update, conflicts, custom path and rollback passed");
     }
     static void RoundTrip(string root,bool art,string file){
         byte[] old=File.ReadAllBytes(file);

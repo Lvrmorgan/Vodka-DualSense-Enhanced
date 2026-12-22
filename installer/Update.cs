@@ -24,15 +24,17 @@ internal static class Update {
             object value=k.GetValue(App);
             if(value!=null && !Startup.Equals(value))throw new IOException("Startup entry conflict / Конфликт автозагрузки");
             byte[] exe=Component.Resource("auto.exe");
-            if(File.Exists(Helper)&&Component.Hash(Component.Read(Helper))!=Component.Hash(exe))
+            string prior=File.Exists(Helper)?Component.Hash(Component.Read(Helper)):null;
+            bool upgrade=prior=="637615ac7ffec1906cef2d77d5b0e81d09552fc48e3554aa9d9fcb487d7d9cd8";
+            if(prior!=null&&!upgrade&&prior!=Component.Hash(exe))
                 throw new IOException("Unexpected helper / Другая версия помощника");
-            if(!on){
+            if(!on||upgrade){
                 if(value!=null)k.DeleteValue(App);
                 if(File.Exists(Helper)){
                     for(int i=0;i<40;i++)try{File.Delete(Helper);break;}catch(IOException){Thread.Sleep(100);}
                     if(File.Exists(Helper))throw new IOException("Exit the tray helper / Закройте помощник в трее");
                 }
-                return;
+                if(!on)return;
             }
             if(!File.Exists(Helper))Component.Write(Helper,exe,null);
             k.SetValue(App,Startup);

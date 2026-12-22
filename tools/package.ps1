@@ -17,13 +17,13 @@ $patch=Join-Path (Resolve-Path $Tree).Path 'target\controller.patch'
 $assets=@("/resource:$root\art\controller.zlib,controller.zlib","/resource:$patch,controller.patch")
 $update=Join-Path $root 'installer\Update.cs'
 $flags=@('/nologo','/optimize+','/debug-','/platform:x64','/codepage:65001','/reference:System.Runtime.Serialization.dll')
-& $csc @flags @assets /target:winexe "/out:$dest\DualSense-Auto.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll $code $update "$root\installer\Profile.cs" "$root\installer\Tray.cs"
+& $csc @flags @assets /target:winexe "/out:$dest\DualSense-Auto.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll $code $update "$root\installer\ReleaseRoute.cs" "$root\installer\Profile.cs" "$root\installer\Tray.cs"
 if ($LASTEXITCODE) { throw 'Helper compile failed' }
 Test-PublicBinary "$dest\DualSense-Auto.exe"
-& $csc @flags @assets "/resource:$root\art\preview.png,preview.png" "/resource:$dest\DualSense-Auto.exe,auto.exe" /target:winexe "/out:$dest\DualSense-Setup.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll $code $update "$root\installer\Profile.cs" "$root\installer\Prerequisites.cs" "$root\installer\Setup.cs"
+& $csc @flags @assets "/resource:$root\art\preview.png,preview.png" "/resource:$dest\DualSense-Auto.exe,auto.exe" /target:winexe "/out:$dest\DualSense-Setup.exe" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll $code $update "$root\installer\ReleaseRoute.cs" "$root\installer\Profile.cs" "$root\installer\Prerequisites.cs" "$root\installer\Setup.cs"
 if ($LASTEXITCODE) { throw 'Installer compile failed' }
 Test-PublicBinary "$dest\DualSense-Setup.exe"
-& $csc @flags @assets /define:TEST /target:exe "/out:$dest\Test.exe" $code $update "$root\installer\Profile.cs" "$root\installer\Prerequisites.cs" "$root\tests\Test.cs"
+& $csc @flags @assets /define:TEST /target:exe "/out:$dest\Test.exe" $code $update "$root\installer\ReleaseRoute.cs" "$root\installer\Profile.cs" "$root\installer\Prerequisites.cs" "$root\tests\Test.cs"
 if ($LASTEXITCODE) { throw 'Test compile failed' }
 & "$dest\Test.exe"
 if ($LASTEXITCODE) { throw 'Self-test failed' }

@@ -1,8 +1,8 @@
 # DualSense Enhanced for Vodka
 
-**v1.7.2-beta.3** · Windows x64 · USB · Vodka 0.8.1
+**v1.7.2-beta.4** · Windows x64 · USB · Vodka 0.8.1
 
-**[Скачать установщик / Download installer](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe)** · [Описание выпуска / Release notes](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3) · [SHA-256](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/SHA256SUMS.txt)
+**[Скачать установщик / Download installer](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.4/DualSense-Setup.exe)** · [Описание выпуска / Release notes](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.4) · [SHA-256](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.4/SHA256SUMS.txt)
 
 [Русский](#русский) · [English](#english) · [Contributing](CONTRIBUTING.md)
 
@@ -33,7 +33,7 @@
 ### Установка
 
 1. Соберите чистую Vodka 0.8.1 через Americas Launcher. Закройте игру и дождитесь окончания сборки. На время первой проверки закройте DSX.
-2. Скачайте [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe) со [страницы выпуска](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3). Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
+2. Скачайте [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.4/DualSense-Setup.exe) со [страницы выпуска](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.4). Сравните SHA-256 с опубликованной суммой. Запустите с обычными правами. Сборка без цифровой подписи.
 3. Выберите USB. Проверьте найденную папку Vodka. В ней должны быть `.launcher-source` и `target\release\vodka.exe`. Для картинки отметьте «Заменить изображение Xbox на DualSense» и укажите папку Game с оригинальным `data\ttdb\ui\platform.ttpf`.
 4. При желании включите автопатч. Нажмите «Установить» и подтвердите пути. Подключите геймпад по USB и запускайте игру как обычно.
 
@@ -46,6 +46,10 @@
 Опция выключена по умолчанию. Она не требуется для одной картинки. Если WinGet отсутствует и нужны новые пакеты, обновите «Установщик приложений» через Microsoft Store. Сборочные инструменты Visual Studio, Windows SDK и кеш зависимостей должны быть доступны после штатной сборки Vodka. Удаление патча оставляет общие инструменты на компьютере. Помощник в трее самостоятельно программы не устанавливает.
 
 ### Автопатч
+
+**Новое в beta.4 для Americas Launcher 3.5.4.** При повторной установке официального Windows-релиза Vodka 0.8.1 лаунчер может снова выбрать стандартный EXE. Помощник сверяет SHA-256 релиза, проверяет патченную сборку и переключает запуск через `active=0` в `.al-release.txt`. Сам EXE релиза, сохранения, настройки и кэш остаются на месте. Для этого нужна собранная версия из исходников. Одного ZIP релиза недостаточно.
+
+Если у вас beta.3, закройте игру, выйдите из помощника через трей, откройте новый установщик, отметьте автопатч и нажмите «Применить». После обновления дождитесь статуса «Патч активен». При несовпадении версий или сторонней привязке помощник не переключает запуск. Удаление возвращает прежний выбор, только если запись лаунчера с тех пор не менялась.
 
 По умолчанию выключен. Если поставить галочку, в автозагрузку текущего пользователя добавится **Vodka DualSense Enhanced**. Помощник в трее следит за результатом сборки. Для повторной установки поверх идентичного оригинала берёт сохранённую копию. Для новой версии проверяет метку лаунчера, адрес репозитория, тег и коммит. Затем пробует применить изменения в отдельной копии и собрать её через Cargo с `--offline --locked`. Рабочие исходники лаунчера не редактирует.
 
@@ -101,7 +105,7 @@ Setup follows the Windows display language, defaulting to English unless it is R
 ### Install
 
 1. Build clean Vodka 0.8.1 through Americas Launcher. Close the game and wait for the build to finish. Close DSX for the first test.
-2. Download [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.3/DualSense-Setup.exe) from the [release page](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.3). Verify its SHA-256 against the published checksum. Run as a regular user. The build is unsigned.
+2. Download [DualSense-Setup.exe](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/download/v1.7.2-beta.4/DualSense-Setup.exe) from the [release page](https://github.com/Lvrmorgan/Vodka-DualSense-Enhanced/releases/tag/v1.7.2-beta.4). Verify its SHA-256 against the published checksum. Run as a regular user. The build is unsigned.
 3. Select USB support and verify the detected Vodka directory containing `.launcher-source` and `target\release\vodka.exe`. For the optional illustration check **Replace the Xbox image with DualSense** and select the Game folder containing the original `data\ttdb\ui\platform.ttpf`.
 4. Optionally enable auto-patching. Click Install and confirm the paths. Connect the controller over USB and launch as usual.
 
@@ -114,6 +118,10 @@ Select **Install Git and Cargo if missing** to check tools and allow missing sof
 This option is off by default and unavailable for artwork alone. If WinGet is missing and new packages are needed, update App Installer in Microsoft Store. Visual Studio build tools, Windows SDK and the dependency cache from the normal Vodka build are still required. Uninstalling the patch leaves shared tools in place. The tray helper does not install tools.
 
 ### Optional auto-patching
+
+**New in beta.4 for Americas Launcher 3.5.4.** Reinstalling the official Vodka 0.8.1 Windows release can select the stock EXE again. The helper checks the release SHA-256 and patched build, then selects the source build via `active=0` in `.al-release.txt`. It leaves the release EXE, saves, settings and cache intact. A compiled source build is required alongside the release ZIP.
+
+Upgrading from beta.3? Close the game, exit the tray helper, open the new installer, enable auto-patch and click **Apply**. Wait for **Patch active** after updates. A mismatched release or linked runner blocks automatic switching. Uninstall restores the previous selection only if the launcher record is unchanged.
 
 Off by default. Enabling it registers **Vodka DualSense Enhanced** at sign-in for the current user. The tray app checks the build output. It reapplies the cached patch over an identical original. For a new version it checks launcher metadata, repository URL, tag and commit. It attempts to apply the changes in an isolated source copy and compile with Cargo using `--offline --locked`. The launcher's source files remain unchanged.
 

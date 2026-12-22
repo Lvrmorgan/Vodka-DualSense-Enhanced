@@ -64,7 +64,7 @@ sealed class Setup:Form {
         using(var img=Image.FromStream(stream))pic.Image=new Bitmap(img);
         Put(head,pic,23,15,108,73);
         Put(head,new Label{Text="DualSense Enhanced",Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=Color.White},150,16,390,43);
-        Put(head,new Label{Text="VODKA   /   USB     •     v1.7.2-beta.3     •     Windows x64",ForeColor=Color.FromArgb(172,202,255)},153,60,401,28);
+        Put(head,new Label{Text="VODKA   /   USB     •     v1.7.2-beta.4     •     Windows x64",ForeColor=Color.FromArgb(172,202,255)},153,60,401,28);
         language.DropDownStyle=ComboBoxStyle.DropDownList;
         language.Items.AddRange(new object[]{"English","Русский"});
         language.SelectedIndex=ru?1:0;
@@ -142,6 +142,7 @@ sealed class Setup:Form {
                 action==1?T("Repair installed components?","Починить установленные компоненты?"):T("Apply selected options?","Применить настройки?");
             if(useUsb)msg+="\n\n"+u;
             if(useUsb&&action!=2)msg+=T("\nBuild scripts may run as your user. Continue only with trusted Vodka sources.","\nСборка выполняется от вашего имени. Продолжайте только при доверии к исходникам Vodka.");
+            if(useUsb&&action!=2)msg+=T("\nA matching Americas Launcher release will switch to your patched source build.","\nДля совместимого релиза лаунчер переключится на сборку из исходников с патчем.");
             if(useImage)msg+="\n\n"+a;
             if(provision)msg+=T("\n\nInstall missing Git and Rust with Cargo via WinGet and Rustup? Continuing accepts their source and package agreements. Windows may request permission. Tools remain after patch removal.",
                 "\n\nУстановить недостающие Git и Rust с Cargo через WinGet и Rustup? Продолжая, вы принимаете условия источника и пакетов. Windows может запросить подтверждение. Инструменты останутся после удаления патча.");
@@ -160,6 +161,11 @@ sealed class Setup:Form {
                         var driver=new Component(false,useUsb?u:null);var image=new Component(true,useImage?a:null);
                         if(action==2){
                             if(global::Update.Enabled||File.Exists(global::Update.Helper))global::Update.Configure(false);
+                            if(driver.Installed)ReleaseRoute.Restore(driver.Root);
+                            if(File.Exists(ReleaseRoute.External)){
+                                ReleaseRoute.Restore(ReleaseRoute.Source);
+                                File.Delete(ReleaseRoute.External);
+                            }
                             driver.Remove();image.Remove();global::Update.Empty();
                         } else {
                             if(provision||(useUsb&&!driver.Installed&&action==0)){
@@ -174,6 +180,10 @@ sealed class Setup:Form {
                             if(!watch&&(global::Update.Enabled||File.Exists(global::Update.Helper)))global::Update.Configure(false);
                             if(watch){global::Update.Tool("git");global::Update.Tool("cargo");}
                             if(useUsb&&(action==0||driver.Installed))driver.Install(driver.Installed&&watch);
+                            if(useUsb&&(action==0||driver.Installed)){
+                                var installed=new Component(false);
+                                ReleaseRoute.Select(installed.Root,installed.Mod);
+                            }
                             if(useImage&&(action==0||image.Installed))image.Install();
                             if(watch&&new Component(false).Installed)global::Update.Configure(true);
                         }

@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Globalization;
+using System.Text;
 
 class Tray {
     static bool ru=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="ru";
@@ -17,7 +18,7 @@ class Tray {
         using(var timer=new System.Windows.Forms.Timer{Interval=1500}){
             if(!first||!Update.Enabled)return;
             var menu=new ContextMenuStrip();
-            string last="",stamp="",info=T("Watching Vodka","Ожидание сборки Vodka");
+            string last=null,stamp="",info=T("Watching Vodka","Ожидание сборки Vodka");
             bool working=false;
             menu.Items.Add(T("Status","Состояние"),null,delegate{MessageBox.Show(info,Update.App);});
             var retry=menu.Items.Add(T("Check again","Проверить снова"),null,delegate{last="";stamp="";});
@@ -29,31 +30,42 @@ class Tray {
                     if(!Update.Enabled){Application.Exit();return;}
                     if(Component.Busy()||Process.GetProcessesByName("cargo").Length!=0){stamp="";return;}
                     var c=new Component(false);
-                    if(!c.Installed)return;
-                    var f=new FileInfo(c.Target);
-                    if(!f.Exists)return;
-                    string key=f.LastWriteTimeUtc.Ticks+"-"+f.Length+"-"+File.GetLastWriteTimeUtc(Path.Combine(c.Root,".launcher-source")).Ticks;
-                    if(key==last)return;
+                    if(!c.Installed&&!File.Exists(ReleaseRoute.External))return;
+                    string root=c.Installed?c.Root:ReleaseRoute.Source;
+                    var f=new FileInfo(Path.Combine(root,@"target\release\vodka.exe"));
+                    if(!f.Exists){last=null;stamp="";return;}
+                    string key=f.LastWriteTimeUtc.Ticks+"-"+f.Length+"-"+File.GetLastWriteTimeUtc(Path.Combine(root,".launcher-source")).Ticks+"|"+ReleaseRoute.Key(root);
+                    if(key==last){stamp=key;return;}
                     if(key!=stamp){stamp=key;return;}
-                    if(Component.Hash(Component.Read(c.Target))==c.Mod){last=key;return;}
-                    string ver;
-                    string rev=Component.Revision(c.Root,out ver);
                     working=true;quit.Enabled=retry.Enabled=false;
-                    info=T("Building for Vodka ","Сборка для Vodka ")+ver;
-                    icon.ShowBalloonTip(4000,Update.App,info,ToolTipIcon.Info);
+                    bool changed=false,done=false;
+                    info=T("Checking Vodka","Проверка Vodka");
                     await Task.Run(delegate{
                         using(var gate=new Mutex(false,@"Local\VodkaDualSense172Change")){
                             if(!gate.WaitOne(0))return;
-                            try {if(Update.Enabled)new Component(false).Install(true);}
-                            finally {gate.ReleaseMutex();}
+                            try {
+                                if(!Update.Enabled||Component.Busy())return;
+                                var current=new Component(false);
+                                if(current.Installed!=c.Installed||current.Root!=c.Root)return;
+                                string expected=current.Installed?current.Mod:Encoding.ASCII.GetString(Component.Read(ReleaseRoute.External)).Trim();
+                                if(Component.Hash(Component.Read(f.FullName))!=expected){
+                                    if(!current.Installed)throw new IOException(T("Verify the external build","Проверьте внешнюю сборку"));
+                                    current.Install(true);
+                                    expected=new Component(false).Mod;
+                                    changed=true;
+                                }
+                                if(!Update.Enabled)return;
+                                changed=ReleaseRoute.Select(root,expected)||changed;
+                                done=true;
+                            }finally {gate.ReleaseMutex();}
                         }
                     });
-                    if(new Component(false).Status()=="OK"){
-                        last=key;info=T("Patch applied","Патч установлен");
-                        icon.ShowBalloonTip(4000,Update.App,info,ToolTipIcon.Info);
+                    if(done){
+                        last=key;info=T("Patch active","Патч активен");
+                        if(changed)icon.ShowBalloonTip(4000,Update.App,info,ToolTipIcon.Info);
                     }
                 } catch(Exception ex){
-                    if(last!=stamp){last=stamp;info=ex.Message;
+                    if(last!=stamp||info!=ex.Message){last=stamp;info=ex.Message;
                         icon.ShowBalloonTip(5000,Update.App,T("Check status in tray","Откройте состояние в трее"),ToolTipIcon.Warning);}
                 }finally {working=false;quit.Enabled=retry.Enabled=true;}
             };

@@ -5,8 +5,16 @@ using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 
 [DataContract]
+internal sealed class Links {
+    [DataMember] internal string vodka {get;set;}
+}
+
+[DataContract]
 internal sealed class Profile {
     [DataMember] internal string VodkaRoot;
+    [DataMember] internal string VodkaInstallDir {get;set;}
+    [DataMember] internal string CustomRunnersDir {get;set;}
+    [DataMember] internal Links LinkedRunners {get;set;}
     [DataMember] internal string GameFolder;
     internal static bool Russian(CultureInfo culture){return culture.TwoLetterISOLanguageName=="ru";}
     internal static string Status(string s,bool ru){
@@ -39,6 +47,8 @@ internal sealed class Profile {
                 using(var input=new MemoryStream(System.Text.Encoding.UTF8.GetBytes(reader.ReadToEnd()))){
                     var cfg=(Profile)new DataContractJsonSerializer(typeof(Profile)).ReadObject(input);
                     result.VodkaRoot=Find(cfg.VodkaRoot,".launcher-source","vodka");
+                    if(!String.IsNullOrWhiteSpace(cfg.CustomRunnersDir))
+                        result.VodkaRoot=Find(Path.Combine(cfg.CustomRunnersDir,@"sources\vodka"),".launcher-source","vodka")??result.VodkaRoot;
                     result.GameFolder=Find(cfg.GameFolder,@"data\ttdb\ui\platform.ttpf","Game");
                 }
             }
