@@ -1,9 +1,6 @@
 # Security and privacy
+Setup checks the stock 0.9.1 executable hash and pins the initial upstream revision. Git and Cargo download and execute third-party build scripts with your account privileges. Only approve sources you trust. New versions require separate confirmation. A matching digest checks integrity and does not establish publisher identity.
 
-Setup uses the current Windows account. The optional Git and Cargo checkbox authorizes WinGet installs from its winget source with package and source agreements accepted after confirmation, and Rustup toolchain downloads. Windows may request elevation for individual packages. The tray helper does not include this provisioning code. It does not request credentials or upload files. The installer is unsigned. Verify SHA-256 using a trusted release checksum or build from reviewed sources. The game, launcher, runner and build tools have independent behavior.
+Backups and local settings are under `%LOCALAPPDATA%\VodkaDualSense172`. Sign-in startup uses the current user's Run key when selected. The desktop shortcut is optional. Use setup to remove installed components. Git, Rust and their caches remain installed.
 
-Optional auto-patching registers a visible tray helper under the current user's Windows Run key as **Vodka DualSense Enhanced**. It stores paths, backups and cached files under `%LOCALAPPDATA%\VodkaDualSense172`. Uncheck the option and click Apply to disable it. Remove all also unregisters it. No system service or administrator access is required.
-
-Both initial USB setup and the helper build only from a local Git checkout with matching launcher metadata, origin URL, release tag and HEAD. These checks cannot authenticate a local repository. Cargo offline mode prevents normal dependency downloads. It does not isolate code or block network access by build scripts. Only enable this feature with trusted sources, tools, local dependencies and a trusted PATH. Do not run setup or the helper as Administrator. If a local account or checkout has been compromised, restore from a trusted copy.
-
-Report problems privately with redacted versions and error descriptions. Never share local state, full paths, logs, saves or dumps. Maintainers should publish only reviewed files from a fresh checkout with a public alias and a private email relay. Review staged changes and never run unreviewed contributor code with credentials.
+Report issues privately with redacted details. Never post local paths, backups, logs, credentials or game data.

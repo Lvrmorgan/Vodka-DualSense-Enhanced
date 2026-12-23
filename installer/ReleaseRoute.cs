@@ -17,7 +17,7 @@ internal static class ReleaseRoute {
 #if TEST
     internal static string TestStock;
 #endif
-    static string Location(string root){
+    internal static string Location(string root){
         var cfg=new Profile();
         if(File.Exists(Config)){
             if(new FileInfo(Config).Length>4194304)throw Invalid();
@@ -31,7 +31,7 @@ internal static class ReleaseRoute {
         if(!File.Exists(file))return file;
         string sources=String.IsNullOrWhiteSpace(cfg.CustomRunnersDir)?Launcher:cfg.CustomRunnersDir;
         Component.Local(sources);
-        if(!String.Equals(Path.GetFullPath(Path.Combine(sources,@"sources\vodka")),Path.GetFullPath(root).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)
+        if((root!=null&&!String.Equals(Path.GetFullPath(Path.Combine(sources,@"sources\vodka")),Path.GetFullPath(root).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))
            ||(cfg.LinkedRunners!=null && cfg.LinkedRunners.vodka!=null))throw Invalid();
         return file;
     }

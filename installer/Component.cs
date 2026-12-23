@@ -74,7 +74,7 @@ internal sealed class Component {
            BitConverter.ToInt32(b,pe)!=0x4550||BitConverter.ToUInt16(b,pe+4)!=0x8664)return false;
         var s=Encoding.ASCII.GetString(b);
         return s.Contains("larp_hle") && s.Contains(version) &&
-            (patched?s.Contains("DualSense USB 1.7.2"):!s.Contains("DualSense USB 1."));
+            (patched?s.Contains("DualSense USB 1.7.3"):!s.Contains("DualSense USB 1."));
     }
     static byte[] Artwork(byte[] stock) {
         if(Hash(stock)!=StockArt||stock.Length!=222976)throw new IOException("Original platform.ttpf 1.0.2.1 required / Нужна оригинальная текстура");

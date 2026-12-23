@@ -18,26 +18,77 @@ internal static class Update {
             catch(UnauthorizedAccessException){return false;}
         }
     }
-    internal static void Configure(bool on) {
+    static string StopFile { get{return Component.At("helper.stop");} }
+    internal static bool Available {
+        get{return !File.Exists(StopFile)&&(File.Exists(Helper)||File.Exists(ReleaseRoute.External));}
+    }
+#if TEST
+    internal static string DesktopFolder;
+#else
+    static string DesktopFolder {get{return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);}}
+#endif
+    static string Link { get{return Path.Combine(DesktopFolder,"DualSense Enhanced.lnk");} }
+    static bool Owned(dynamic link){
+        return String.Equals((string)link.TargetPath,Helper,StringComparison.OrdinalIgnoreCase)
+            && String.IsNullOrEmpty((string)link.Arguments);
+    }
+    internal static bool Shortcut {
+        get{
+            if(String.IsNullOrEmpty(DesktopFolder)||!File.Exists(Link))return false;
+            dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
+            return Owned(shell.CreateShortcut(Link));
+        }
+    }
+    internal static void SetShortcut(bool wanted) {
+        if(!wanted&&!Shortcut)return;
+        if(String.IsNullOrEmpty(DesktopFolder))throw new IOException("Desktop unavailable / Рабочий стол недоступен");
+        Component.Local(DesktopFolder);
+        if(File.Exists(Link)){
+            if(!Shortcut||(File.GetAttributes(Link)&FileAttributes.ReparsePoint)!=0)
+                throw new IOException("Shortcut conflict / Ярлык с таким именем уже существует");
+            if(!wanted)File.Delete(Link);
+            return;
+        }
+        if(!wanted)return;
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
+        string tmp=Path.Combine(DesktopFolder,Guid.NewGuid().ToString("N")+".lnk");
+        try{
+            dynamic link=shell.CreateShortcut(tmp);
+            link.TargetPath=Helper;
+            link.WorkingDirectory=Component.Home;
+            link.Description=App;
+            link.Save();
+            if(!Owned(shell.CreateShortcut(tmp)))throw new IOException("Shortcut verification failed");
+            File.Move(tmp,Link);
+        }finally{if(File.Exists(tmp))File.Delete(tmp);}
+    }
+    internal static void Configure(bool on,bool signIn=false,bool desktop=false) {
         Component.Local(Component.Home);
         using(var k=Registry.CurrentUser.CreateSubKey(RunKey)){
             object value=k.GetValue(App);
             if(value!=null && !Startup.Equals(value))throw new IOException("Startup entry conflict / Конфликт автозагрузки");
             byte[] exe=Component.Resource("auto.exe");
             string prior=File.Exists(Helper)?Component.Hash(Component.Read(Helper)):null;
-            bool upgrade=prior=="637615ac7ffec1906cef2d77d5b0e81d09552fc48e3554aa9d9fcb487d7d9cd8";
+            bool upgrade=prior=="7041d830b4431ed756371deb21d1f194b6f093001582977696f02039f66a57ba"||prior=="e5a9811d3f4760ce7a6e5e7886d4847412e0f643dda68a43492fe1abac11411c"||prior=="637615ac7ffec1906cef2d77d5b0e81d09552fc48e3554aa9d9fcb487d7d9cd8";
             if(prior!=null&&!upgrade&&prior!=Component.Hash(exe))
                 throw new IOException("Unexpected helper / Другая версия помощника");
+            if(on&&desktop&&File.Exists(Link)&&!Shortcut)throw new IOException("Shortcut conflict / Ярлык уже существует");
+            if(!on||!desktop)SetShortcut(false);
             if(!on||upgrade){
                 if(value!=null)k.DeleteValue(App);
                 if(File.Exists(Helper)){
-                    for(int i=0;i<40;i++)try{File.Delete(Helper);break;}catch(IOException){Thread.Sleep(100);}
-                    if(File.Exists(Helper))throw new IOException("Exit the tray helper / Закройте помощник в трее");
+                    Component.Write(StopFile,new byte[0],null);
+                    try{
+                        for(int i=0;i<45;i++)try{File.Delete(Helper);break;}catch(IOException){Thread.Sleep(100);}
+                        if(File.Exists(Helper))throw new IOException("Exit the tray helper / Закройте помощник в трее");
+                    }finally{File.Delete(StopFile);}
                 }
                 if(!on)return;
             }
             if(!File.Exists(Helper))Component.Write(Helper,exe,null);
-            k.SetValue(App,Startup);
+            if(desktop)SetShortcut(true);
+            if(signIn)k.SetValue(App,Startup);
+            else if(k.GetValue(App)!=null)k.DeleteValue(App);
             Process.Start(new ProcessStartInfo(Helper){UseShellExecute=false,WorkingDirectory=Component.Home});
         }
     }
@@ -56,12 +107,12 @@ internal static class Update {
         }
         throw new IOException("Missing / Не найден "+name);
     }
-    static string Run(string dir,string tool,string args){
+    static string Run(string dir,string tool,string args,bool online=false){
         var si=new ProcessStartInfo(tool,args){UseShellExecute=false,WorkingDirectory=dir,
             CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
         si.EnvironmentVariables["GIT_TERMINAL_PROMPT"]="0";
         si.EnvironmentVariables["GIT_NO_REPLACE_OBJECTS"]="1";
-        si.EnvironmentVariables["CARGO_NET_OFFLINE"]="true";
+        si.EnvironmentVariables["CARGO_NET_OFFLINE"]=online?"false":"true";
         si.EnvironmentVariables["CARGO_TARGET_DIR"]=Path.Combine(dir,"target");
         si.EnvironmentVariables["CARGO_PROFILE_RELEASE_DEBUG"]="0";
         si.EnvironmentVariables["CARGO_PROFILE_RELEASE_STRIP"]="debuginfo";
@@ -95,10 +146,37 @@ internal static class Update {
         if(!File.Exists(Path.Combine(work,@"crates\larp-hle\src\modules\gameinput\drive141.rs")))
             throw new IOException("Source patch skipped / Патч не применён");
     }
+    internal static byte[] FromTag(string version,string prefix){
+        if(!System.Text.RegularExpressions.Regex.IsMatch(version,@"^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$")||!System.Text.RegularExpressions.Regex.IsMatch(prefix,"^[0-9a-f]{12}([0-9a-f]{28})?$"))throw new IOException("Invalid revision");
+        string work=Component.At("port-"+Guid.NewGuid().ToString("N"));
+        string src=Path.Combine(work,"src"),repo=Path.Combine(work,"repo");
+        string git=Tool("git");
+        Directory.CreateDirectory(src);
+        try{
+            Run(work,git,"-c credential.helper= -c http.followRedirects=false clone --no-checkout --depth 1 --branch v"+version+" https://git.gtahub.st/skuza/vodka.git repo");
+            string rev=Run(repo,git,"rev-parse refs/tags/v"+version+"^{commit}");
+            if(!System.Text.RegularExpressions.Regex.IsMatch(rev,"^[a-f0-9]{40}$")||!rev.StartsWith(prefix,StringComparison.Ordinal)||Run(repo,git,"rev-parse HEAD")!=rev)
+                throw new IOException("Тег не соответствует установленному релизу");
+            Run(repo,git,"archive --format=tar --output=../src/src.tar "+rev);
+            Run(src,Path.Combine(Environment.SystemDirectory,"tar.exe"),"-xf src.tar");
+            Component.Write(Path.Combine(src,"ds.patch"),Component.Resource("controller.patch"),null);
+            Run(src,git,"apply --no-index --whitespace=nowarn --check ds.patch");
+            Run(src,git,"apply --no-index --whitespace=nowarn ds.patch");
+            Run(src,git,"apply --no-index --reverse --check --whitespace=nowarn ds.patch");
+            Run(src,Tool("cargo"),"build --locked --release -p larp",true);
+            return Component.Read(Path.Combine(src,@"target\release\vodka.exe"));
+        }finally{
+            if(Directory.Exists(work))Clean(work);
+        }
+    }
     static void Clean(string dir) {
         if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)return;
         foreach(string child in Directory.GetDirectories(dir))Clean(child);
-        foreach(string file in Directory.GetFiles(dir))File.Delete(file);
+        foreach(string file in Directory.GetFiles(dir)){
+            var flags=File.GetAttributes(file);
+            if((flags&FileAttributes.ReparsePoint)==0&&(flags&FileAttributes.ReadOnly)!=0)File.SetAttributes(file,flags&~FileAttributes.ReadOnly);
+            File.Delete(file);
+        }
         Directory.Delete(dir);
     }
     internal static byte[] Build(string root,string rev,string version) {

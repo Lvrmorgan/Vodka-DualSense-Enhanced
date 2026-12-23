@@ -37,3 +37,6 @@
 **/.cargo/
 **/.vscode/
 **/.idea/
+!/art/vice.ico
+!/art/vice.png
+!/art/gta.png

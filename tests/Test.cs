@@ -57,7 +57,18 @@ class Test {
         if(args.Length>0)new Prerequisites(false,Console.WriteLine).Ensure(false);
         var root=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"ds-"+Guid.NewGuid().ToString("N").Substring(0,16))).FullName;
         Component.Home=Path.Combine(root,"profile");
+        Update.DesktopFolder=Directory.CreateDirectory(Path.Combine(root,"Test Desktop")).FullName;
         try {
+            Directory.CreateDirectory(Component.Home);
+            File.WriteAllBytes(Update.Helper,new byte[0]);
+            Update.SetShortcut(false);
+            if(Update.Shortcut)throw new Exception("Unexpected shortcut");
+            Update.SetShortcut(true);Update.SetShortcut(true);
+            if(!Update.Shortcut)throw new Exception("Shortcut missing");
+            Update.SetShortcut(false);
+            if(Directory.GetFiles(Update.DesktopFolder).Length!=0)throw new Exception("Shortcut cleanup");
+            File.Delete(Update.Helper);
+            Console.WriteLine("Manual helper shortcut round trip passed");
             foreach(var name in new[]{"Player One","Игрок два"}){
                 var local=Path.Combine(root,name);
                 var launcher=Directory.CreateDirectory(Path.Combine(local,"AmericasLauncher")).FullName;
@@ -82,7 +93,7 @@ class Test {
             data[60]=128;data[128]=80;data[129]=69;data[132]=100;data[133]=134;
             System.Text.Encoding.ASCII.GetBytes("larp_hle 0.8.1").CopyTo(data,256);
             Update.TestBuild=(byte[])data.Clone();
-            System.Text.Encoding.ASCII.GetBytes("DualSense USB 1.7.2").CopyTo(Update.TestBuild,512);
+            System.Text.Encoding.ASCII.GetBytes("DualSense USB 1.7.3").CopyTo(Update.TestBuild,512);
             if(args.Length>4)Update.TestBuild=File.ReadAllBytes(args[4]);
             if(args.Length>1&&args[1]!="-")data=File.ReadAllBytes(args[1]);
             File.WriteAllBytes(exe,data);
@@ -91,6 +102,26 @@ class Test {
             File.WriteAllText(marker,"tag=v0.8.1\nhead="+Component.Commit+"\nbuilt="+Component.Commit);
             RoundTrip(root,false,exe);
             Routes(root,data);
+            var zip=Directory.CreateDirectory(Path.Combine(root,"release")).FullName;
+            var releaseExe=Path.Combine(zip,"vodka.exe");
+            var state=Path.Combine(zip,".al-release.txt");
+            File.WriteAllText(state,"tag=v0.9.1\nexe=vodka.exe\nasset=vodka-win64.zip\nprerelease=0\nactive=1\nurl=https://git.gtahub.st/skuza/vodka\n");
+            System.Text.Encoding.ASCII.GetBytes("larp_hle 0.9.1").CopyTo(data,256);
+            var patched=(byte[])data.Clone();
+            System.Text.Encoding.ASCII.GetBytes("DualSense USB 1.7.3").CopyTo(patched,512);
+            Update.TestBuild=patched;
+            ReleasePatch.Stock=Component.Hash(data);
+            File.WriteAllBytes(releaseExe,data);
+            ReleasePatch.Install(zip,false);
+            if(ReleasePatch.Status()!="OK")throw new Exception("Release install");
+            File.WriteAllBytes(releaseExe,data);
+            ReleasePatch.Install(zip,false);
+            if(!File.ReadAllBytes(releaseExe).SequenceEqual(patched))throw new Exception("Reapply");
+            File.WriteAllText(releaseExe,"foreign");Reject(()=>ReleasePatch.Remove());
+            File.WriteAllBytes(releaseExe,patched);
+            ReleasePatch.Remove();
+            if(!File.ReadAllBytes(releaseExe).SequenceEqual(data)||ReleasePatch.Installed)throw new Exception("Release restore");
+            Console.WriteLine("Vodka 0.9.1 install, reapply, conflict and uninstall passed");
             var art=Path.Combine(root,@"data\ttdb\ui\platform.ttpf");
             Directory.CreateDirectory(Path.GetDirectoryName(art));
             File.WriteAllBytes(art,new byte[222976]);

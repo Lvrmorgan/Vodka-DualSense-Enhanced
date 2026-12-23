@@ -18,7 +18,7 @@ Run in PowerShell from this checkout.
 .\Build.ps1
 ```
 
-The script checks out the public Vodka tag, verifies commit `da4549a766325faecbd58d7c0b830b1614d2b44b`, exports a separate tree, copies the 13 files from `src` over their matching paths and builds with the upstream lockfile. It never patches a live installation. To use a local clone containing the tag and a populated dependency cache, run `.\Build.ps1 -LocalRepository <path> -Offline`.
+The script checks out the public Vodka tag, verifies commit `b97d1a94dc5a3dd8f063efb51b03c734fbf9af59`, exports a separate tree, copies the 13 files from `src` over their matching paths and builds with the upstream lockfile. It never patches a live installation. To use a local clone containing the tag and a populated dependency cache, run `.\Build.ps1 -LocalRepository <path> -Offline`.
 
 The complete source bundle includes a clean base tree under `vodka`. From the extracted bundle root, run the following to build it directly. Make edits under `mod/src` first.
 
@@ -27,7 +27,7 @@ The complete source bundle includes a clean base tree under `vodka`. From the ex
 .\mod\tools\package.ps1 -Tree .\vodka -Out .\output
 ```
 
-Run these commands in a dedicated PowerShell session. The optional compile.ps1 is for testing the Rust overlay locally on a disposable tree. The distributed installer builds on the destination machine using the offline Cargo cache. The installer and tests use the Windows .NET Framework C# compiler. The packaging script runs 14 simulated dependency checks plus synthetic installation and restore tests. It does not install system packages. With integration arguments Test.exe also probes the current Git and Cargo installations. For a local integration test, run `Test.exe` with an original platform.ttpf path and optionally a stock Vodka 0.8.1 executable path. Tests copy inputs into a disposable fixture. Never distribute these inputs or the test executable.
+Run these commands in a dedicated PowerShell session. The optional compile.ps1 is for testing the Rust overlay locally on a disposable tree. The distributed installer builds on the destination machine with Cargo and network access. The installer and tests use the Windows .NET Framework C# compiler. The packaging script runs 14 simulated dependency checks plus synthetic installation and restore tests. It does not install system packages. Never distribute test fixtures or the test executable.
 
 ## Code map
 

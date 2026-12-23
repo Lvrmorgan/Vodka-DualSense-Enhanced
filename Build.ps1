@@ -1,6 +1,6 @@
 param([string]$LocalRepository, [switch]$Offline)
 $ErrorActionPreference='Stop'
-$commit='da4549a766325faecbd58d7c0b830b1614d2b44b'
+$commit='b97d1a94dc5a3dd8f063efb51b03c734fbf9af59'
 $root=$PSScriptRoot
 $job=Join-Path $root ('build\'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 $tree=Join-Path $job 'vodka'
@@ -10,10 +10,10 @@ if ($LocalRepository) {
 } else {
     if ($Offline) { throw 'Offline builds require -LocalRepository.' }
     $repo=Join-Path $job 'base'
-    git clone --no-checkout --depth 1 --branch v0.8.1 https://github.com/skuza-oss/vodka.git $repo
+    git clone --no-checkout --depth 1 --branch v0.9.1 https://git.gtahub.st/skuza/vodka.git $repo
     if ($LASTEXITCODE) { throw 'Source download failed' }
 }
-$actual=git -C $repo rev-parse 'v0.8.1^{commit}'
+$actual=git -C $repo rev-parse 'v0.9.1^{commit}'
 if ($LASTEXITCODE -or $actual -ne $commit) { throw 'Unexpected Vodka revision' }
 git -C $repo archive --format=tar -o "$job\source.tar" $commit
 if ($LASTEXITCODE) { throw 'Cannot export the source tree' }
